@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=5">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
+<title>Mikey-Soft</title>
+<meta name="description" content="DOS games and programs written by Michael Green in 1994–1995, playable in your browser.">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: proud, playful 1995 shareware catalog
+   IDEA: the page is a Turbo Pascal-era text-mode desktop: a splash screen, then a menu of DOS windows
+   PICTURE: an 80x25 text-mode splash drawn with a real CP437 bitmap font, in Mike's own box-and-block style
+   COLOUR and TYPE: CGA blue desk, grey DOS windows with black drop shadows, CGA yellow; VT323 + IBM Plex Sans
+   LAYOUT: splash full width, "What would you like to do?" menu grid, the story, footer credit line */
+:root{color-scheme:light dark;--bg:light-dark(#0000aa,#00006a);--ink:#f4f4f4;--win:#aaaaaa;--wink:#000;--yel:#ffff55;--cy:#55ffff;--grey:#aaaaaa}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--yel)}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px);max-width:1160px;margin:0 auto}
+.crt{background:#000;border:clamp(6px,1.2vw,12px) solid #2b2a27;border-radius:14px;box-shadow:0 20px 50px #0008;overflow:hidden;position:relative}
+.crt canvas{display:block;width:100%;height:auto;aspect-ratio:640/400;image-rendering:pixelated}
+.crt::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 15%,#ffffff12,transparent 55%),repeating-linear-gradient(#0000 0 2px,#00000026 2px 3px)}
+.lede{display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap;margin-top:18px}
+h1{font:400 clamp(36px,5vw,52px)/1.05 "VT323",monospace;margin:0;color:var(--yel);text-wrap:balance}
+.lede p{margin:0;max-width:60ch;color:#e6e6ff}
+h2{font:400 clamp(32px,4.4vw,44px)/1.05 "VT323",monospace;color:#fff;margin:0 0 6px;text-wrap:balance}
+.hint{font:400 20px/1.2 "VT323",monospace;color:var(--cy);margin:0 0 22px}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:28px 26px;list-style:none;padding:0;margin:0}
+.win{background:var(--win);color:var(--wink);box-shadow:10px 10px 0 #000;display:flex;flex-direction:column;height:100%}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;color:#000;font:400 22px/1 "VT323",monospace;padding:6px 10px;border-bottom:2px solid #000}
+.bar b{font-weight:400;color:#0000aa}
+.shot{margin:10px 10px 0;background:#000;border:2px solid #000}
+.shot canvas{display:block;width:100%;height:auto;aspect-ratio:320/224;object-fit:contain;image-rendering:pixelated}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.date{font:400 20px/1 "VT323",monospace;color:#0000aa}
+.body p{margin:0;font-size:15.5px;line-height:1.5;color:#111}
+.play{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;background:#0000aa;color:var(--yel);text-decoration:none;font:400 24px/1 "VT323",monospace;box-shadow:4px 4px 0 #000}
+.play:hover{background:#000}
+.play:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.play:active{transform:translate(4px,4px);box-shadow:none}
+.story{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:start}
+.story p{margin:0 0 12px;max-width:66ch}
+.disk{background:#000;border:2px solid #aaa;padding:14px 16px;font:400 20px/1.25 "VT323",monospace;color:#aaa;overflow-x:auto}
+.disk b{font-weight:400;color:#fff}.disk i{font-style:normal;color:var(--yel)}
+footer{border-top:2px solid #ffffff40;font:400 20px/1.3 "VT323",monospace;color:#c8c8ff}
+footer p{margin:0 0 6px}
+footer a{color:var(--cy)}
+@media(max-width:820px){.story{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.win{box-shadow:6px 6px 0 #000}.crt{border-radius:10px}}
+@media(prefers-reduced-motion:reduce){.play:active{transform:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="crt"><canvas id="splash" width="640" height="400" role="img" aria-label="Mikey-Soft splash screen in DOS text mode"></canvas></div>
+  <div class="lede">
+    <h1>Mikey-Soft · 1994–1995</h1>
+    <p>Five DOS programs Michael Green wrote in Turbo Pascal as a teenager, rescued from floppy disks. Each one runs, unchanged, right here in your browser.</p>
+  </div>
+</header>
+
+<main class="band" style="padding-top:8px">
+  <h2>What would you like to do?</h2>
+  <p class="hint">Pick a program below, or press 1–5 on your keyboard.</p>
+  <ol class="menu" id="menu"></ol>
+</main>
+
+<section class="band story">
+  <div>
+    <h2>Rescued from the floppies</h2>
+    <p>These were written on a family PC between 1994 and 1995, in Turbo Pascal 6.0, one Crt unit and a lot of <code>sound()</code> and <code>delay()</code> calls. Some were games for friends, and one tracked tips from delivering pizzas.</p>
+    <p>The original disks were copied to the cloud years later. The programs here are the exact compiled files from those disks, running inside DOSBox, an emulator of an old PC, so they look, sound and behave just like they did in 1995.</p>
+    <p>On a phone, each program has a touch pad and a keyboard button for typing. Sound comes from an emulated PC speaker, so beeps are part of the experience.</p>
+  </div>
+  <div class="disk" aria-label="Directory listing of the original disk">
+    <b>C:\&gt;</b> dir a:<br><br>
+    &nbsp;Volume in drive A is <i>MIKEYSOFT</i><br><br>
+    MM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXE&nbsp;&nbsp;&nbsp;&nbsp;43,104&nbsp;&nbsp;11-20-95<br>
+    MAJOR2&nbsp;&nbsp;&nbsp;EXE&nbsp;&nbsp;&nbsp;172,672&nbsp;&nbsp;11-29-95<br>
+    DOMINOS2&nbsp;EXE&nbsp;&nbsp;&nbsp;&nbsp;60,304&nbsp;&nbsp;11-19-95<br>
+    MAZE1&nbsp;&nbsp;&nbsp;&nbsp;EXE&nbsp;&nbsp;&nbsp;&nbsp;11,664&nbsp;&nbsp;04-29-95<br>
+    CHAR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;8,448&nbsp;&nbsp;11-20-95<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5 file(s)&nbsp;&nbsp;&nbsp;296,192 bytes<br><br>
+    <b>C:\&gt;</b> <span id="cursor">_</span>
+  </div>
+</section>
+
+<footer class="band">
+  <p>A Mikey-Soft Production. (c)1995 All Rights Reserved.</p>
+  <p>"These are shareware games, so feel free to distribute them to friends and neighbors." (Mine Man, 1995)</p>
+  <p>Runs on <a href="https://github.com/caiiiycuk/js-dos">js-dos</a> and DOSBox (GPL). Screen font: Modern DOS 8x16 (public domain), via <a href="https://github.com/susam/pcface">PC Face</a>.</p>
+</footer>
+
+<script src="js/font.js?v=5"></script>
+<script src="js/textscreen.js?v=5"></script>
+<script src="js/programs.js?v=5"></script>
+<script>
+{
+const T=window.TextScreen,P=window.MS_PROGRAMS;
+
+/* ---- splash: 80x25 text mode, drawn in the style of Mine Man's title box ---- */
+const L={
+ M:['███╗   ███╗','████╗ ████║','██╔████╔██║','██║╚██╔╝██║','██║ ╚═╝ ██║','╚═╝     ╚═╝'],
+ I:['██╗','██║','██║','██║','██║','╚═╝'],
+ K:['██╗  ██╗','██║ ██╔╝','█████╔╝ ','██╔═██╗ ','██║  ██╗','╚═╝  ╚═╝'],
+ E:['███████╗','██╔════╝','█████╗  ','██╔══╝  ','███████╗','╚══════╝'],
+ Y:['██╗   ██╗','╚██╗ ██╔╝',' ╚████╔╝ ','  ╚██╔╝  ','   ██║   ','   ╚═╝   '],
+ S:['███████╗','██╔════╝','███████╗','╚════██║','███████║','╚══════╝'],
+ O:[' ██████╗ ','██╔═══██╗','██║   ██║','██║   ██║','╚██████╔╝',' ╚═════╝ '],
+ F:['███████╗','██╔════╝','█████╗  ','██╔══╝  ','██║     ','╚═╝     '],
+ T:['████████╗','╚══██╔══╝','   ██║   ','   ██║   ','   ██║   ','   ╚═╝   '],
+ '-':['      ','      ','█████╗','╚════╝','      ','      ']
+};
+function word(scr,y,w,face,shade){
+  const rows=[0,1,2,3,4,5].map(r=>[...w].map(c=>L[c][r]).join(' '));
+  const x=Math.floor((80-[...rows[0]].length)/2);
+  rows.forEach((row,r)=>[...row].forEach((ch,i)=>{if(ch!==' ')T.put(scr,x+i,y+r,ch,ch==='█'?face:shade,0)}));
+}
+function splash(cursorOn){
+  const s=T.blank(80,25);
+  T.box(s,0,0,80,25,12,0);
+  word(s,2,'MIKEY',14,6);
+  word(s,9,'SOFT',11,3);
+  T.center(s,16,'Programs by Michael Green  ·  1994 - 1995',10);
+  T.center(s,18,'Remember these are shareware games, so feel free to',7);
+  T.center(s,19,'distribute them to friends and neighbors.',7);
+  T.center(s,21,'Choose a program below, or press 1-5'+(cursorOn?' _':'  '),15);
+  T.center(s,23,' A Mikey-Soft Production.  (c)1995 All Rights Reserved. ',12);
+  return s;
+}
+const cv=document.getElementById('splash');
+let on=true;T.render(cv,splash(on));
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cur=document.getElementById('cursor');
+if(!still)setInterval(()=>{on=!on;T.render(cv,splash(on));cur.style.visibility=on?'visible':'hidden'},530);
+
+/* ---- menu ---- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const menu=document.getElementById('menu');
+menu.innerHTML=P.map(p=>`<li><article class="win" aria-labelledby="t-${p.id}">
+  <div class="bar"><span id="t-${p.id}"><b>${p.n}-</b> ${esc(p.title)}</span><span aria-hidden="true">${esc(p.exe)}</span></div>
+  <div class="shot"><canvas data-id="${p.id}" width="320" height="224" role="img" aria-label="${esc(p.title)} title screen"></canvas></div>
+  <div class="body"><span class="date">${esc(p.date)}</span><p>${esc(p.blurb)}</p>
+  <a class="play" href="play.html#${p.id}">► Run ${esc(p.exe)}</a></div></article></li>`).join('');
+menu.querySelectorAll('canvas[data-id]').forEach(c=>{
+  const p=P.find(x=>x.id===c.dataset.id);T.render(c,p.preview());
+});
+addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||/input|textarea/i.test(e.target.tagName))return;
+  const n=+e.key;const p=P.find(x=>x.n===n);if(p)location.href='play.html#'+p.id;
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=5">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
+<title>Play · Mikey-Soft</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: proud, playful, 1995 shareware
+   IDEA: the beige 486 monitor on a Turbo Pascal blue desk
+   PICTURE: the monitor running the original program
+   COLOUR and TYPE: CGA blue field, beige plastic, CGA yellow; VT323 + IBM Plex Sans
+   LAYOUT: back link and title, monitor, controls, how-to */
+:root{color-scheme:light dark;--bg:light-dark(#0000aa,#00006a);--ink:#f4f4f4;--beige:#d8cfb8;--beige2:#b9ae93;--yel:#ffff55;--grey:#aaaaaa}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--yel)}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1000px;margin:0 auto}
+.back{font:400 22px/1 "VT323",monospace;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.back:hover{text-decoration:underline}
+h1{font:400 clamp(40px,7vw,64px)/1 "VT323",monospace;margin:4px 0 0;color:var(--yel);text-wrap:balance}
+.sub{font:400 22px/1.2 "VT323",monospace;color:var(--grey);margin:6px 0 0}
+.monitor{margin:20px auto 0;max-width:860px;background:linear-gradient(#e6ddc6,var(--beige) 40%,var(--beige2));border-radius:22px;padding:clamp(12px,3vw,30px) clamp(12px,3vw,30px) 14px;box-shadow:0 24px 50px rgba(0,0,0,.45),inset 0 2px 0 #fff8,inset 0 -3px 0 #0002}
+.bezel{background:#2b2a27;border-radius:14px;padding:clamp(6px,1.6vw,16px);box-shadow:inset 0 3px 10px #000a}
+.screen{position:relative;aspect-ratio:4/3;background:#000;border-radius:10px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;outline:none}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,#ffffff14,transparent 55%),repeating-linear-gradient(#0000 0 2px,#0000001f 2px 3px)}
+.start{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;background:#000;color:#aaa;font:400 clamp(20px,3.4vw,30px)/1.2 "VT323",monospace;border:0;width:100%;cursor:pointer;z-index:2;text-align:center;padding:16px}
+.start b{color:var(--yel);font-weight:400;font-size:1.6em}
+.start:focus-visible{outline:3px solid var(--yel);outline-offset:-6px}
+.chin{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 6px 0;color:#5b5545;font:600 13px/1 "IBM Plex Sans",sans-serif;flex-wrap:wrap}
+.led{width:10px;height:10px;border-radius:50%;background:#3a3a3a;display:inline-block;margin-right:8px;vertical-align:-1px}
+.led.on{background:#4f4;box-shadow:0 0 8px #4f4}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button,.pad button{font:600 14px/1 "IBM Plex Sans",sans-serif;min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid #0003;background:#efe8d6;color:#2b2a27;cursor:pointer;box-shadow:0 2px 0 #0003;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tools button:focus-visible,.pad button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.tools button:active,.pad button:active,.pad button.down{transform:translateY(2px);box-shadow:none}
+.pad{display:none;margin:18px auto 0;max-width:860px;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.pad.show{display:flex}
+.dpad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(3,60px);gap:6px}
+.dpad button{width:60px;height:60px;font-size:22px;padding:0}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,56px));gap:6px}
+.keys button{height:50px;padding:0}
+.keys .wide{grid-column:span 2}
+.status{font:400 20px/1.2 "VT323",monospace;color:var(--grey);margin-top:10px;min-height:24px;text-align:center}
+.note{max-width:68ch}
+.note h2{font:400 32px/1.05 "VT323",monospace;color:var(--yel);margin:0 0 8px}
+.note p{margin:0 0 12px}
+.others{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.others a{font:400 20px/1 "VT323",monospace;color:#000;background:#aaaaaa;padding:12px 12px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.others a:hover,.others a:focus-visible{background:var(--yel)}
+#typer{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;left:0;top:0;font-size:16px}
+@media(max-width:600px){.dpad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px)}.dpad button{width:54px;height:54px}.chin{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.led.on{box-shadow:none}}
+</style>
+</head>
+<body>
+<main class="band">
+  <a class="back" href="index.html">◄ Back to Mikey-Soft</a>
+  <h1 id="title">Loading…</h1>
+  <p class="sub" id="sub"></p>
+
+  <div class="monitor">
+    <div class="bezel">
+      <div class="screen">
+        <canvas id="cv" width="640" height="400" tabindex="0" aria-label="Program screen"></canvas>
+        <button class="start" id="start" type="button"><b>Press to power on</b><span id="cmd">C:\&gt;</span></button>
+      </div>
+    </div>
+    <div class="chin">
+      <span><span class="led" id="led"></span>MIKEY-SOFT 486</span>
+      <span class="tools">
+        <button type="button" id="kb">Keyboard</button>
+        <button type="button" id="padbtn">Touch pad</button>
+        <button type="button" id="snd">Sound on</button>
+        <button type="button" id="restart">Restart</button>
+      </span>
+    </div>
+  </div>
+  <div class="status" id="status" role="status"></div>
+
+  <div class="pad" id="pad" aria-label="On-screen controls">
+    <div class="dpad">
+      <button type="button" data-k="268" aria-label="Home">↖</button>
+      <button type="button" data-k="265" aria-label="Up">▲</button>
+      <button type="button" data-k="256" aria-label="Escape">Esc</button>
+      <button type="button" data-k="263" aria-label="Left">◀</button>
+      <span></span>
+      <button type="button" data-k="262" aria-label="Right">▶</button>
+      <span></span>
+      <button type="button" data-k="264" aria-label="Down">▼</button>
+      <span></span>
+    </div>
+    <div class="keys">
+      <button type="button" data-k="49">1</button>
+      <button type="button" data-k="50">2</button>
+      <button type="button" data-k="51">3</button>
+      <button type="button" data-k="52">4</button>
+      <button type="button" data-k="53">5</button>
+      <button type="button" data-k="89">Y</button>
+      <button type="button" data-k="78">N</button>
+      <button type="button" data-k="32">Spc</button>
+      <button type="button" data-k="290">F1</button>
+      <button type="button" data-k="299">F10</button>
+      <button type="button" data-k="257" class="wide">Enter</button>
+    </div>
+  </div>
+  <input id="typer" autocomplete="off" autocapitalize="off" spellcheck="false" aria-hidden="true" tabindex="-1">
+</main>
+
+<section class="band note">
+  <h2>How to use</h2>
+  <p id="login" hidden>Log in with username <b id="lu"></b> and password <b id="lp"></b> to see the original 1995 records.</p>
+  <p id="keys"></p>
+  <p>Click the screen once so it gets your keyboard. On a phone or tablet, use the touch pad under the screen, and tap <b>Keyboard</b> when the program asks you to type something.</p>
+  <p>This is the original DOS program, compiled in Turbo Pascal and running unchanged in a DOSBox emulator. Anything it saves, like high scores, stays in your browser.</p>
+  <h2 style="margin-top:22px">More from Mikey-Soft</h2>
+  <nav class="others" id="others" aria-label="Other programs"></nav>
+</section>
+
+<script src="js/font.js?v=5"></script>
+<script src="js/textscreen.js?v=5"></script>
+<script src="js/programs.js?v=5"></script>
+<script src="emulators/emulators.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),statusEl=$('status'),led=$('led');
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const toB64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const P=window.MS_PROGRAMS;
+let prog=null,ci=null,img=null,audio=null,queue=[],qlen=0,muted=false,saveTimer=null,booting=false,loaded={};
+
+function pick(){
+  const id=(location.hash||'').slice(1);
+  prog=P.find(p=>p.id===id)||P[0];
+  document.title=prog.title+' · Mikey-Soft';
+  $('title').textContent=prog.title;
+  $('sub').textContent='Mikey-Soft · '+prog.date;
+  $('keys').textContent=prog.keys;
+  $('login').hidden=!prog.login;if(prog.login){$('lu').textContent=prog.login[0];$('lp').textContent=prog.login[1]}
+  $('cmd').textContent='C:\\> '+prog.exe;
+  $('others').innerHTML='';
+  P.filter(p=>p!==prog).forEach(p=>{const a=document.createElement('a');a.href='#'+p.id;a.textContent=p.n+'- '+p.title;$('others').appendChild(a)});
+  ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
+}
+
+function loadFiles(id){
+  if(loaded[id])return Promise.resolve(loaded[id]);
+  return new Promise((res,rej)=>{
+    const sc=document.createElement('script');sc.src='programs/'+id+'.js?v=5';
+    sc.onload=()=>{loaded[id]=window.MS_FILES;res(window.MS_FILES)};sc.onerror=rej;document.head.appendChild(sc);
+  });
+}
+const key=id=>'mikeysoft-'+id+'-v1';
+function saved(){try{return JSON.parse(localStorage.getItem(key(prog.id))||'{}')}catch(e){return {}}}
+async function save(){
+  if(!ci)return;
+  try{
+    const tree=await ci.fsTree(),out={};
+    const walk=async(n,path)=>{for(const c of (n.nodes||[])){const p=path?path+'/'+c.name:c.name;
+      if(c.nodes)await walk(c,p);else if(/\.(TXT|DAT)$/i.test(c.name)&&(c.size||0)<65536){out[p.toUpperCase()]=toB64(await ci.fsReadFile(p))}}};
+    await walk(tree,'');
+    if(Object.keys(out).length)localStorage.setItem(key(prog.id),JSON.stringify(out));
+  }catch(e){}
+}
+
+function setupAudio(){
+  try{const AC=window.AudioContext||window.webkitAudioContext;audio=new AC();}catch(e){audio=null}
+  if(!audio)return;
+  const node=audio.createScriptProcessor(2048,0,1);
+  node.onaudioprocess=e=>{
+    const out=e.outputBuffer.getChannelData(0);let i=0;
+    while(i<out.length&&queue.length){
+      const b=queue[0],n=Math.min(b.d.length-b.p,out.length-i);
+      out.set(b.d.subarray(b.p,b.p+n),i);i+=n;b.p+=n;qlen-=n;if(b.p>=b.d.length)queue.shift();
+    }
+    out.fill(0,i);
+  };
+  node.connect(audio.destination);
+  audio.resume&&audio.resume().catch(()=>{});
+}
+let srcRate=22050,ratio=1;
+function pushSound(s){
+  if(muted||!audio)return;
+  if(qlen>audio.sampleRate)return;
+  let d;
+  if(ratio===1)d=new Float32Array(s);
+  else{const n=Math.floor(s.length*ratio);d=new Float32Array(n);for(let i=0;i<n;i++)d[i]=s[Math.min(s.length-1,Math.floor(i/ratio))]}
+  queue.push({d,p:0});qlen+=d.length;
+}
+
+function draw(w,h,rgb,rgba){
+  if(cv.width!==w||cv.height!==h||!img){cv.width=w;cv.height=h;img=ctx.createImageData(w,h)}
+  const d=img.data;
+  if(rgba)d.set(rgba);
+  else if(rgb){for(let i=0,j=0;i<rgb.length;i+=3,j+=4){d[j]=rgb[i];d[j+1]=rgb[i+1];d[j+2]=rgb[i+2];d[j+3]=255}}
+  ctx.putImageData(img,0,0);
+}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+
+async function boot(){
+  if(booting)return;booting=true;
+  $('start').style.display='none';statusEl.textContent='Booting DOS…';
+  if(!audio)setupAudio();
+  const em=window.emulators;
+  if(!em){statusEl.textContent='The emulator could not load in this browser.';booting=false;$('start').style.display='';return}
+  em.pathPrefix=new URL('emulators/',location.href).href;
+  let files;
+  try{files=await loadFiles(prog.id)}catch(e){statusEl.textContent='Could not load the program files.';booting=false;$('start').style.display='';return}
+  const mine=saved();
+  const conf=`[sdl]\nautolock=false\n[cpu]\ncore=normal\ncputype=auto\ncycles=fixed 9000\n[render]\naspect=false\n[speaker]\npcspeaker=true\npcrate=22050\n[mixer]\nrate=22050\n[autoexec]\n@echo off\nmount c .\nc:\ncls\n${prog.exe}\necho.\necho Thanks for using Mikey-Soft! Press Restart to run it again.\n`;
+  const init=[{dosboxConf:conf,jsdosConf:{version:'8'}}];
+  const names=new Set(Object.keys(files));
+  for(const [n,v] of Object.entries(files))init.push({path:n,contents:b64(mine[n]||v)});
+  for(const [n,v] of Object.entries(mine))if(!names.has(n))init.push({path:n,contents:b64(v)});
+  try{
+    try{ci=await withTimeout(em.dosboxWorker(init),15000)}catch(e){ci=await em.dosboxDirect(init)}
+  }catch(e){statusEl.textContent='Sorry, the emulator would not start here. Try a desktop browser.';booting=false;$('start').style.display='';return}
+  srcRate=(ci.soundFrequency&&ci.soundFrequency())||22050;ratio=audio?audio.sampleRate/srcRate:1;
+  let w=ci.width()||640,h=ci.height()||400;
+  const ev=ci.events();
+  ev.onFrameSize((W,H)=>{w=W;h=H});
+  ev.onFrame((rgb,rgba)=>draw(w,h,rgb,rgba));
+  ev.onSoundPush(pushSound);
+  ev.onExit(()=>led.classList.remove('on'));
+  led.classList.add('on');statusEl.textContent='';cv.focus();
+  clearInterval(saveTimer);saveTimer=setInterval(save,8000);
+  booting=false;
+}
+async function stop(){
+  clearInterval(saveTimer);
+  if(ci){await save();try{await ci.exit()}catch(e){}ci=null}
+  led.classList.remove('on');queue=[];qlen=0;
+}
+
+/* keyboard: browser key -> js-dos key code */
+const map={ArrowUp:265,ArrowDown:264,ArrowLeft:263,ArrowRight:262,Enter:257,NumpadEnter:257,Escape:256,Backspace:259,Tab:258,Home:268,End:269,PageUp:266,PageDown:267,Insert:260,Delete:261,ShiftLeft:340,ShiftRight:344,ControlLeft:341,ControlRight:345,AltLeft:342,AltRight:346,Space:32,Minus:45,Equal:61,Comma:44,Period:46,Slash:47,Semicolon:59,Quote:39,BracketLeft:91,BracketRight:93,Backslash:92,Backquote:96};
+for(let i=1;i<=12;i++)map['F'+i]=289+i;
+function codeOf(e){
+  if(map[e.code])return map[e.code];
+  let m=/^Key([A-Z])$/.exec(e.code);if(m)return m[1].charCodeAt(0);
+  m=/^(Digit|Numpad)([0-9])$/.exec(e.code);if(m)return 48+ +m[2];
+  return 0;
+}
+function onKey(e,down){if(!ci)return;const k=codeOf(e);if(!k)return;e.preventDefault();ci.sendKeyEvent(k,down)}
+cv.addEventListener('keydown',e=>onKey(e,true));
+cv.addEventListener('keyup',e=>onKey(e,false));
+cv.addEventListener('pointerdown',()=>cv.focus());
+
+function press(k,shift){
+  if(!ci)return;
+  if(shift)ci.sendKeyEvent(340,true);
+  ci.sendKeyEvent(k,true);setTimeout(()=>{ci&&ci.sendKeyEvent(k,false);if(shift&&ci)ci.sendKeyEvent(340,false)},60);
+}
+const typer=$('typer');
+const punct={'.':[46],',':[44],'-':[45],'!':[49,1],'?':[47,1],"'":[39],'/':[47]};
+typer.addEventListener('input',()=>{
+  for(const ch of typer.value){
+    if(/^[a-z]$/i.test(ch))press(ch.toUpperCase().charCodeAt(0),ch!==ch.toLowerCase());
+    else if(/^[0-9]$/.test(ch))press(ch.charCodeAt(0));
+    else if(ch===' ')press(32);
+    else if(punct[ch])press(punct[ch][0],!!punct[ch][1]);
+  }
+  typer.value='';
+});
+typer.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();press(257)}
+  else if(e.key==='Backspace'&&!typer.value){e.preventDefault();press(259)}
+});
+$('kb').addEventListener('click',()=>{if(!ci)boot();typer.focus()});
+
+const pad=$('pad');
+if(matchMedia('(pointer:coarse)').matches)pad.classList.add('show');
+$('padbtn').addEventListener('click',()=>pad.classList.toggle('show'));
+pad.querySelectorAll('button[data-k]').forEach(b=>{
+  const k=+b.dataset.k;
+  const down=e=>{e.preventDefault();if(!ci)return;b.classList.add('down');ci.sendKeyEvent(k,true)};
+  const up=()=>{if(!b.classList.contains('down'))return;b.classList.remove('down');ci&&ci.sendKeyEvent(k,false)};
+  b.addEventListener('pointerdown',down);
+  ['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,up));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+
+$('start').addEventListener('click',boot);
+$('snd').addEventListener('click',e=>{
+  muted=!muted;queue=[];qlen=0;e.currentTarget.textContent=muted?'Sound off':'Sound on';
+  if(!muted&&audio&&audio.resume)audio.resume().catch(()=>{});
+});
+$('restart').addEventListener('click',async()=>{await stop();boot()});
+addEventListener('pagehide',save);
+addEventListener('hashchange',async()=>{await stop();$('start').style.display='';statusEl.textContent='';pick();scrollTo(0,0)});
+pick();
+}
+</script>
+</body>
+</html>
